@@ -1,0 +1,40 @@
+# Linux (Native Compiling in Linux)
+
+MAKEFILE_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+PROJECT_ROOT := $(abspath $(MAKEFILE_DIR)/../..)
+
+CC       = g++
+BRT      = $(HOME)/brt
+RTAUDIO  = $(BRT)/include/third_party_libraries/rtaudio
+
+INC_DIR  = -I$(PROJECT_ROOT)/src
+INC_DIR += -I$(BRT)/include
+INC_DIR += -I$(BRT)/include/third_party_libraries/eigen
+INC_DIR += -I$(BRT)/include/third_party_libraries/rtaudio
+
+LIB_A   += $(BRT)/include/third_party_libraries/libmysofa/lib/aarch64/libmysofa.a
+
+CXXFLAGS = -std=c++17 -O3 -DNDEBUG -D__LINUX_ALSA__ -mcpu=native -Wall
+LDFLAGS  = -lasound -lz -lm -lpthread -Wl,--as-needed
+
+HEADERS  = $(wildcard $(PROJECT_ROOT)/src/*.h $(PROJECT_ROOT)/src/*.hpp)
+OBJS     = $(PROJECT_ROOT)/build/BasicSpatialisationRTAudio.o $(PROJECT_ROOT)/build/RtAudio.o
+SRC      = $(PROJECT_ROOT)/src/BasicSpatialisationRTAudio.cpp
+TARGET   = $(PROJECT_ROOT)/bin/BasicSpatialisationRTAudio
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	@mkdir -p $(PROJECT_ROOT)/bin
+	$(CXX) -o $@ $(OBJS) $(LIB_A) $(LDFLAGS)
+
+$(PROJECT_ROOT)/build/BasicSpatialisationRTAudio.o: $(SRC) $(HEADERS)
+	@mkdir -p $(PROJECT_ROOT)/build
+	$(CXX) -c $(SRC) -o $@ $(CXXFLAGS) $(INC_DIR)
+
+$(PROJECT_ROOT)/build/RtAudio.o: $(RTAUDIO)/RtAudio.cpp $(RTAUDIO)/RtAudio.h
+	@mkdir -p $(PROJECT_ROOT)/build
+	$(CXX) -c $(RTAUDIO)/RtAudio.cpp -o $@ $(CXXFLAGS) $(INC_DIR)
+
+clean:
+	@rm -rf $(PROJECT_ROOT)/build $(PROJECT_ROOT)/bin

@@ -152,7 +152,7 @@ int main()
 /// Audio output configuration, using RtAudio (more info in https://www.music.mcgill.ca/~gary/rtaudio/)
 void AudioSetup()
 {   
-    audio = std::shared_ptr<RtAudio>(new RtAudio());  // Initialization of RtAudio
+    audio = std::shared_ptr<RtAudio>(new RtAudio(RtAudio::LINUX_ALSA));  // Initialization of RtAudio
     // It uses the first API it founds compiled and requires of preprocessor definitions
     // which depends on the OS used and the audio output device (more info in https://www.music.mcgill.ca/~gary/rtaudio/compiling.html)
 
@@ -215,7 +215,7 @@ int ShowSelectAudioDeviceMenu() {
 		std::cin >> selectAudioDevice;
 		std::cin.clear();
 		std::cin.ignore(INT_MAX, '\n');
-	} while (!(selectAudioDevice > -1 && selectAudioDevice <= connectedAudioDevices));
+	} while (!(selectAudioDevice > -1 && selectAudioDevice < connectedAudioDevices));
     std::cout << std::endl;
 	return deviceIds[selectAudioDevice];
 }
