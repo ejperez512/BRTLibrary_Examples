@@ -152,7 +152,7 @@ int main()
 /// Audio output configuration, using RtAudio (more info in https://www.music.mcgill.ca/~gary/rtaudio/)
 void AudioSetup()
 {   
-    audio = std::shared_ptr<RtAudio>(new RtAudio(RtAudio::LINUX_ALSA));  // Initialization of RtAudio
+    audio = std::shared_ptr<RtAudio>(new RtAudio());  // Initialization of RtAudio
     // It uses the first API it founds compiled and requires of preprocessor definitions
     // which depends on the OS used and the audio output device (more info in https://www.music.mcgill.ca/~gary/rtaudio/compiling.html)
 
@@ -263,6 +263,8 @@ void audioProcess(Common::CEarPair<CMonoBuffer<float>> & bufferOutput, int uiBuf
     
     // Declaration of stereo buffer
     Common::CEarPair<CMonoBuffer<float>> bufferProcessed;
+    bufferProcessed.left.resize(uiBufferSize);
+    bufferProcessed.right.resize(uiBufferSize);
     
     source1BRT->SetBuffer(source1Input);           // Set samples in the sound source
     source2BRT->SetBuffer(source2Input);             // Set samples in the sound source        

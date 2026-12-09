@@ -4,7 +4,7 @@ MAKEFILE_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 PROJECT_ROOT := $(abspath $(MAKEFILE_DIR)/../..)
 
 CC       = g++
-BRT      = $(HOME)/brt
+BRT      = $(HOME)/BRTLibrary
 RTAUDIO  = $(BRT)/include/third_party_libraries/rtaudio
 
 INC_DIR  = -I$(PROJECT_ROOT)/src
@@ -14,7 +14,7 @@ INC_DIR += -I$(BRT)/include/third_party_libraries/rtaudio
 
 LIB_A   += $(BRT)/include/third_party_libraries/libmysofa/lib/linux64/libmysofa.a
 
-CXXFLAGS = -std=c++17 -O3 -DNDEBUG -D__LINUX_ALSA__ -march=native -Wall
+CXXFLAGS = -std=c++17 -O3 -DNDEBUG -march=native -Wall
 LDFLAGS  = -lasound -lz -lm -lpthread -Wl,--as-needed
 
 HEADERS  = $(wildcard $(PROJECT_ROOT)/src/*.h $(PROJECT_ROOT)/src/*.hpp)
@@ -34,7 +34,7 @@ $(PROJECT_ROOT)/build/BasicSpatialisationRTAudio.o: $(SRC) $(HEADERS)
 
 $(PROJECT_ROOT)/build/RtAudio.o: $(RTAUDIO)/RtAudio.cpp $(RTAUDIO)/RtAudio.h
 	@mkdir -p $(PROJECT_ROOT)/build
-	$(CXX) -c $(RTAUDIO)/RtAudio.cpp -o $@ $(CXXFLAGS) $(INC_DIR)
+	$(CXX) -c $(RTAUDIO)/RtAudio.cpp -o $@ $(CXXFLAGS) -D__LINUX_ALSA__ $(INC_DIR)
 
 clean:
 	@rm -rf $(PROJECT_ROOT)/build $(PROJECT_ROOT)/bin
